@@ -1,0 +1,217 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ app_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    :root {
+      --bg:#0a0e1a;--surface:#111827;--surface2:#1a2235;
+      --border:#1e2d45;--accent:#00e5ff;--accent2:#7c3aed;
+      --accent3:#10b981;--text:#e2e8f0;--muted:#64748b;--danger:#ef4444;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+    .orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0}
+    .orb-1{width:500px;height:500px;background:rgba(0,229,255,0.06);top:-150px;right:-150px}
+    .orb-2{width:400px;height:400px;background:rgba(124,58,237,0.07);bottom:-100px;left:-100px}
+    .shell{position:relative;z-index:1;display:grid;grid-template-rows:auto 1fr auto;min-height:100vh}
+    header{border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;background:rgba(10,14,26,0.8);backdrop-filter:blur(12px);position:sticky;top:0;z-index:100}
+    .logo{display:flex;align-items:center;gap:10px;font-family:'Space Mono',monospace;font-size:1rem;font-weight:700}
+    .logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.9rem}
+    .badge{font-family:'Space Mono',monospace;font-size:0.65rem;padding:3px 8px;border-radius:4px;border:1px solid var(--border);color:var(--muted)}
+    .status-pill{display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--accent3);font-family:'Space Mono',monospace}
+    .pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--accent3);animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.8)}}
+    main{padding:2rem;max-width:1100px;margin:0 auto;width:100%}
+    .page-title{font-family:'Space Mono',monospace;font-size:1.75rem;font-weight:700;margin-bottom:0.4rem;background:linear-gradient(90deg,var(--accent),var(--text));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .page-sub{color:var(--muted);font-size:0.88rem;margin-bottom:2rem}
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;transition:border-color 0.2s,transform 0.2s;animation:fadeUp 0.5s ease both}
+    .card:hover{border-color:rgba(0,229,255,0.25);transform:translateY(-2px)}
+    .card:nth-child(1){animation-delay:.05s}.card:nth-child(2){animation-delay:.1s}.card:nth-child(3){animation-delay:.15s}.card:nth-child(4){animation-delay:.2s}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .card-label{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.6rem}
+    .card-value{font-family:'Space Mono',monospace;font-size:1.5rem;font-weight:700}
+    .card-sub{font-size:0.75rem;color:var(--muted);margin-top:0.3rem}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+    .panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;animation:fadeUp 0.5s ease both}
+    .panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+    .panel-title{font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em}
+    .tag{font-size:0.6rem;font-family:'Space Mono',monospace;padding:2px 8px;border-radius:4px}
+    .tag.green{background:rgba(16,185,129,0.15);color:var(--accent3);border:1px solid rgba(16,185,129,0.3)}
+    .tag.blue{background:rgba(0,229,255,0.1);color:var(--accent);border:1px solid rgba(0,229,255,0.2)}
+    .chartbox{position:relative;width:100%}
+    .bar-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+    .bar-label{color:var(--muted);width:55px;text-align:right;font-family:'Space Mono',monospace;font-size:0.65rem;flex-shrink:0}
+    .bar-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+    .bar-fill{height:100%;border-radius:3px;transition:width 1.4s cubic-bezier(.4,0,.2,1);width:0}
+    .bar-val{color:var(--text);width:30px;font-family:'Space Mono',monospace;font-size:0.65rem;flex-shrink:0}
+    .section-title{font-family:'Space Mono',monospace;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+    .section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+    .stat-row{display:flex;justify-content:space-between;align-items:center;padding:0.45rem 0;border-bottom:1px solid var(--border);font-size:0.82rem}
+    .stat-row:last-child{border:none}
+    .sk{color:var(--muted)}
+    .sv{font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--text)}
+    .sv.cyan{color:var(--accent)}.sv.green{color:var(--accent3)}.sv.purple{color:#a78bfa}.sv.amber{color:#f59e0b}
+    .status-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:0}
+    .status-box-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border);background:var(--surface2)}
+    .status-box-header span{font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--muted)}
+    #status-output{padding:1.25rem 1.5rem;font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--accent3);min-height:100px;white-space:pre-wrap;line-height:1.7}
+    .btn{font-family:'Space Mono',monospace;font-size:0.72rem;padding:6px 14px;border-radius:6px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;transition:background 0.2s,color 0.2s}
+    .btn:hover{background:var(--accent);color:var(--bg)}
+    .btn:active{transform:scale(0.97)}
+    footer{border-top:1px solid var(--border);padding:1rem 2rem;display:flex;justify-content:space-between;font-size:0.72rem;color:var(--muted);font-family:'Space Mono',monospace}
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="shell">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">&#8968;</div>
+        {{ app_name }}
+        <span class="badge">v{{ version }}</span>
+      </div>
+      <div class="status-pill"><div class="pulse-dot"></div>SYSTEM NOMINAL</div>
+    </header>
+
+    <main>
+      <div class="page-title">Cluster Dashboard</div>
+      <div class="page-sub">Django &middot; Docker &middot; Kubernetes &middot; Rancher Desktop</div>
+
+      <div class="cards">
+        <div class="card"><div class="card-label">Framework</div><div class="card-value" style="color:var(--accent)">Django</div><div class="card-sub">Python Web Framework</div></div>
+        <div class="card"><div class="card-label">Runtime</div><div class="card-value" style="color:var(--accent3)">Python 3.12</div><div class="card-sub">Slim Docker Image</div></div>
+        <div class="card"><div class="card-label">Pods Running</div><div class="card-value" style="color:#a78bfa">2 / 2</div><div class="card-sub">All Healthy</div></div>
+        <div class="card"><div class="card-label">Uptime</div><div class="card-value" style="color:#f59e0b" id="uptime">00:00:00</div><div class="card-sub">Since deployment</div></div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Request Traffic (last 7 days)</span><span class="tag blue">Live</span></div>
+          <div class="chartbox" style="height:160px"><canvas id="trafficChart"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Response Status</span><span class="tag green">Healthy</span></div>
+          <div style="display:flex;align-items:center;gap:1rem">
+            <div class="chartbox" style="height:160px;width:150px;flex-shrink:0"><canvas id="statusChart"></canvas></div>
+            <div style="flex:1">
+              <div class="bar-row"><span class="bar-label">200 OK</span><div class="bar-track"><div class="bar-fill" id="b1" style="background:var(--accent3)"></div></div><span class="bar-val">94%</span></div>
+              <div class="bar-row"><span class="bar-label">301</span><div class="bar-track"><div class="bar-fill" id="b2" style="background:var(--accent)"></div></div><span class="bar-val">3%</span></div>
+              <div class="bar-row"><span class="bar-label">404</span><div class="bar-track"><div class="bar-fill" id="b3" style="background:#f59e0b"></div></div><span class="bar-val">2%</span></div>
+              <div class="bar-row"><span class="bar-label">500</span><div class="bar-track"><div class="bar-fill" id="b4" style="background:var(--danger)"></div></div><span class="bar-val">1%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid3">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">CPU Usage</span></div>
+          <div class="chartbox" style="height:110px"><canvas id="cpuChart"></canvas></div>
+          <div style="text-align:center;font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--accent);margin-top:6px">23%</div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Memory Usage</span></div>
+          <div class="chartbox" style="height:110px"><canvas id="memChart"></canvas></div>
+          <div style="text-align:center;font-family:'Space Mono',monospace;font-size:0.75rem;color:#a78bfa;margin-top:6px">128 MB</div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Avg Response</span></div>
+          <div class="chartbox" style="height:110px"><canvas id="respChart"></canvas></div>
+          <div style="text-align:center;font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--accent3);margin-top:6px">42 ms</div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <div class="section-title">Kubernetes Config</div>
+          <div class="stat-row"><span class="sk">Deployment</span><span class="sv cyan">django-app</span></div>
+          <div class="stat-row"><span class="sk">Replicas</span><span class="sv green">2 running</span></div>
+          <div class="stat-row"><span class="sk">Image</span><span class="sv">django-k8s:latest</span></div>
+          <div class="stat-row"><span class="sk">Service Type</span><span class="sv purple">NodePort</span></div>
+          <div class="stat-row"><span class="sk">NodePort</span><span class="sv cyan">30080</span></div>
+          <div class="stat-row"><span class="sk">Container Port</span><span class="sv amber">8000</span></div>
+        </div>
+        <div class="status-box">
+          <div class="status-box-header">
+            <span>GET /api/status/</span>
+            <button class="btn" onclick="fetchStatus()">&#8635; Refresh</button>
+          </div>
+          <div id="status-output">Click Refresh to fetch live pod data...</div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <span>{{ app_name }} &middot; {{ version }}</span>
+      <span id="clock"></span>
+    </footer>
+  </div>
+
+  <script>
+    function tick(){document.getElementById('clock').textContent=new Date().toUTCString();}
+    tick();setInterval(tick,1000);
+
+    let sec=0;
+    setInterval(()=>{
+      sec++;
+      const h=String(Math.floor(sec/3600)).padStart(2,'0');
+      const m=String(Math.floor((sec%3600)/60)).padStart(2,'0');
+      const s=String(sec%60).padStart(2,'0');
+      document.getElementById('uptime').textContent=h+':'+m+':'+s;
+    },1000);
+
+    setTimeout(()=>{
+      document.getElementById('b1').style.width='94%';
+      document.getElementById('b2').style.width='3%';
+      document.getElementById('b3').style.width='2%';
+      document.getElementById('b4').style.width='1%';
+    },400);
+
+    const miniLine=(id,data,color,fill)=>new Chart(document.getElementById(id),{
+      type:'line',
+      data:{labels:data.map((_,i)=>i+1),datasets:[{data,borderColor:color,backgroundColor:fill,borderWidth:2,pointRadius:2,pointBackgroundColor:color,fill:true,tension:0.4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false}}}
+    });
+
+    new Chart(document.getElementById('trafficChart'),{
+      type:'line',
+      data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{data:[420,580,390,710,640,820,760],borderColor:'#00e5ff',backgroundColor:'rgba(0,229,255,0.08)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#00e5ff',fill:true,tension:0.4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'#1e2d45'}},y:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'#1e2d45'}}}}
+    });
+
+    new Chart(document.getElementById('statusChart'),{
+      type:'doughnut',
+      data:{labels:['200','301','404','500'],datasets:[{data:[94,3,2,1],backgroundColor:['#10b981','#00e5ff','#f59e0b','#ef4444'],borderWidth:0,hoverOffset:6}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false}}}
+    });
+
+    miniLine('cpuChart',[18,22,19,25,21,23,20,24,22,23],'#00e5ff','rgba(0,229,255,0.1)');
+    miniLine('memChart',[110,118,122,125,120,128,130,126,128,128],'#a78bfa','rgba(167,139,250,0.1)');
+    miniLine('respChart',[55,48,60,42,50,38,45,41,44,42],'#10b981','rgba(16,185,129,0.1)');
+
+    async function fetchStatus(){
+      const out=document.getElementById('status-output');
+      out.style.color='#64748b';out.textContent='Fetching...';
+      try{
+        const res=await fetch('/api/status/');
+        const data=await res.json();
+        out.style.color='#10b981';
+        out.textContent=JSON.stringify(data,null,2);
+      }catch(e){
+        out.style.color='#ef4444';
+        out.textContent='Error: '+e.message;
+      }
+    }
+    fetchStatus();
+  </script>
+</body>
+</html>
